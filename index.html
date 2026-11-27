@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#162e2d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Little Wanderer">
+<title>Little Wanderer — Controls Test v4 (Joystick)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#152f2a;overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,sans-serif;color:#f9edcb;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+#shade{position:absolute;left:0;right:0;top:0;height:130px;pointer-events:none;background:linear-gradient(#122921c9,transparent)}
+#info{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;text-shadow:0 1px 2px #152b27}
+#info strong{display:block;font:700 17px Georgia,serif;letter-spacing:.3px}#info span{font-size:11px;opacity:.9}
+#status{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);left:18px;max-width:70%;font-size:12px;line-height:1.4;pointer-events:none;opacity:.93}
+#controls{position:absolute;bottom:max(122px,calc(env(safe-area-inset-bottom,0px) + 105px));right:max(12px,calc(env(safe-area-inset-right,0px) + 12px));width:222px;height:305px;touch-action:none;pointer-events:none}
+#dpad{position:absolute;bottom:0;right:0;display:none;grid-template-columns:repeat(3,70px);grid-template-rows:repeat(3,70px);gap:6px;touch-action:none;pointer-events:none}
+button{font-family:inherit;appearance:none;-webkit-appearance:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer;outline-offset:3px}
+.dir{display:flex;align-items:center;justify-content:center;border-radius:14px;border:2px solid #e7d8a7a8;color:#fdf0c6;background:#1a3b37e8;font-size:33px;font-weight:800;box-shadow:inset 0 1px 3px #6a897766,0 2px 3px #10291d55;pointer-events:auto}
+.dir[aria-pressed="true"]{background:#e6d2a5;color:#244a41;transform:scale(.95)}
+#up{grid-column:2;grid-row:1}#left{grid-column:1;grid-row:2}#right{grid-column:3;grid-row:2}#down{grid-column:2;grid-row:3}
+#center{grid-column:2;grid-row:2;background:#1b3b34a0;border:1px solid #d7cfac55;border-radius:12px;display:grid;place-items:center;color:#d1ccaa8e;font-size:21px}
+#interact{position:absolute;right:0;top:0;width:94px;height:72px;border-radius:20px;background:#eee0b4;color:#254b40;font-size:13px;font-weight:800;border:3px solid #fdf6da;pointer-events:auto}
+#sprint{position:absolute;left:0;top:8px;width:101px;height:61px;border-radius:16px;background:#1a4038ed;color:#f2e1b8;border:2px solid #d9c69e;font-size:13px;font-weight:800;pointer-events:auto}
+#sprint.active{background:#ecd39d;color:#294c3e}
+#banner{position:absolute;top:calc(env(safe-area-inset-top,0px) + 129px);bottom:auto;left:16px;right:16px;text-align:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}#banner.show{opacity:1;visibility:visible}#banner.show{pointer-events:auto}#banner.show #closebubble{pointer-events:auto}
+#bubble{display:inline-block;max-width:320px;border:1px solid #f4dfb9a6;border-radius:14px;background:#17382de8;color:#fff1d7;padding:10px 31px 10px 13px;font-size:12px;line-height:1.5;box-shadow:0 4px 18px #0c231c33;position:relative}#closebubble{position:absolute;top:1px;right:2px;width:28px;height:28px;background:transparent;border:0;color:#fff0d0;font-size:21px;line-height:1;cursor:pointer}
+#badge{display:none}
+#joystick{position:absolute;right:9px;bottom:0;width:204px;height:204px;border-radius:50%;border:3px solid #e7d8a7b0;background:radial-gradient(circle,#2b574e99 0 25%,#16362fdc 26% 100%);pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:grid;place-items:center;box-shadow:0 2px 8px #07251d55,inset 0 0 0 14px #58785c1c}
+#joystick .tick{position:absolute;font-size:22px;font-weight:700;color:#d8d4b8a0;pointer-events:none}
+#joystick .north{top:8px;left:calc(50% - 10px)}#joystick .south{bottom:8px;left:calc(50% - 10px)}#joystick .west{left:9px;top:calc(50% - 18px)}#joystick .east{right:9px;top:calc(50% - 18px)}
+#knob{position:relative;width:78px;height:78px;border-radius:50%;border:3px solid #fff0c7;background:linear-gradient(150deg,#ebdbb1,#c8b58d);box-shadow:0 3px 12px #06231c88;pointer-events:none;transform:translate3d(0,0,0);will-change:transform;display:flex;align-items:center;justify-content:center;color:#244d40;font-size:26px}
+#mode{position:absolute;left:max(12px,env(safe-area-inset-left,12px));top:calc(env(safe-area-inset-top,0px) + 94px);padding:7px 12px;border-radius:12px;background:#16372edb;color:#e9debb;border:1px solid #d7bf8b;font-size:12px;pointer-events:auto}
+#dpad.visible{display:grid}#joystick.hidden{display:none}
+@media (display-mode: standalone){#controls{bottom:max(52px,calc(env(safe-area-inset-bottom,0px) + 24px))}}
+@media(max-height:670px){#controls{transform:scale(.84);transform-origin:bottom right;bottom:max(92px,calc(env(safe-area-inset-bottom,0px) + 82px))}#banner{top:calc(env(safe-area-inset-top,0px) + 118px)}}
+
+@media(max-height:560px){#controls{transform:scale(.78);transform-origin:bottom right;bottom:max(92px,calc(env(safe-area-inset-bottom,0px) + 82px))}#banner{top:calc(env(safe-area-inset-top,0px) + 116px);left:9px;right:9px}#bubble{max-width:235px;font-size:11px}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Pixel-art forest walking test"></canvas>
+<div id="shade"></div>
+<div id="info"><div><strong>🌿 Fernwood Clearing</strong><span>Movement test · Stage 1 · v4</span></div><span id="meters">0 m walked</span></div>
+<div id="status" aria-live="polite">Joystick test · touch any direction and hold, or drag.</div>
+<button id="mode" type="button" aria-pressed="false">🎮 Try D-pad</button>
+<div id="banner"><div id="bubble"><span id="message">Touch the joystick in any direction and hold. Drag to steer.</span><button id="closebubble" type="button" aria-label="Dismiss message">×</button></div></div>
+<div id="controls">
+<button id="sprint" type="button" aria-pressed="false">🏃 Walk</button>
+<button id="interact" type="button">✦<br>Interact</button>
+<div id="joystick" role="group" aria-label="Joystick: press and hold in a direction, or drag to steer"><span class="tick north">↑</span><span class="tick south">↓</span><span class="tick west">←</span><span class="tick east">→</span><div id="knob" aria-hidden="true">✥</div></div>
+<div id="dpad" role="group" aria-label="Walk in four directions">
+<button id="up" class="dir" type="button" aria-label="Walk up" aria-pressed="false">↑</button>
+<button id="left" class="dir" type="button" aria-label="Walk left" aria-pressed="false">←</button>
+<div id="center" aria-hidden="true">✥</div>
+<button id="right" class="dir" type="button" aria-label="Walk right" aria-pressed="false">→</button>
+<button id="down" class="dir" type="button" aria-label="Walk down" aria-pressed="false">↓</button>
+</div></div>
+<div id="badge">One-handed test<br>No dragging needed</div>
+<script>
+'use strict';
+(()=>{
+const cv=document.querySelector('#game'),ct=cv.getContext('2d',{alpha:false}),status=document.querySelector('#status'),counter=document.querySelector('#meters'),bubble=document.querySelector('#banner'),message=document.querySelector('#message'),sprintBtn=document.querySelector('#sprint');
+ct.imageSmoothingEnabled=false;
+let width=360,height=700,scale=1,last=0,clock=0,worldX=0,worldY=6*32,dist=0,sprint=false,facing='down',walkCycle=0,frame=0;
+const pressed={up:new Set(),down:new Set(),left:new Set(),right:new Set()};
+let keys=new Set(),joyX=0,joyY=0,joyPointer=null,joystickMode=true,toastTimer=0;
+const tileSize=32,landmarks=[{x:0,y:-7,type:'villager',label:'A friendly villager',msg:'“Morning! The village lies further north. Lovely weather for a walk.”'},{x:1,y:3,type:'tent',label:'Your folded travelling tent',msg:'Your magical tent is packed into your robe. Its interior will arrive in a later stage.'},{x:-7,y:-6,type:'shrine',label:'An old shrine',msg:'A forgotten stone shrine, covered with soft moss.'},{x:7,y:-10,type:'pond',label:'A quiet pond',msg:'The water reflects the forest canopy.'}];
+function hash(x,y,k=0){let n=Math.imul(x+12051,374761393)^Math.imul(y-32911,668265263)^Math.imul(k+99,1274126177);n=Math.imul(n^(n>>>13),1274126177);return(n^(n>>>16)>>>0)/4294967295}
+function nearest(x,y){let m=null,d=999;for(const p of landmarks){const dd=Math.hypot(x/32-p.x,y/32-p.y);if(dd<d){d=dd;m=p}}return d<2.5?m:null}
+function road(tx,ty){return(Math.abs(tx-Math.round(Math.sin(ty/7)*1.6))<2)||(Math.abs(ty+7)<1&&tx>=-9&&tx<5)}
+function water(tx,ty){return tx>5&&tx<11&&ty<-6&&ty>-15&&Math.pow(tx-8,2)/9+Math.pow(ty+10,2)/20<1.5}
+function tree(tx,ty){if(road(tx,ty)||water(tx,ty)||(Math.abs(tx)<3&&Math.abs(ty-6)<3)||landmarks.some(q=>Math.abs(q.x-tx)<2&&Math.abs(q.y-ty)<2))return false;return hash(tx,ty,5)<.25}
+function blocked(x,y){const tx=Math.floor(x/32),ty=Math.floor(y/32);return water(tx,ty)||tree(tx,ty)||landmarks.some(p=>p.type==='shrine'&&Math.abs(p.x*32-x)<22&&Math.abs(p.y*32-y)<20)}
+function rect(x,y,w,h,color){ct.fillStyle=color;ct.fillRect(x|0,y|0,w|0,h|0)}
+function color(tx,ty){let h=hash(tx,ty),r=road(tx,ty);return water(tx,ty)?'#4b97a1':r?'#b7a781':h>.75?'#769963':h>.4?'#82aa6b':'#8eaf72'}
+function tile(tx,ty,sx,sy){const h=hash(tx,ty);rect(sx,sy,33,33,color(tx,ty));if(water(tx,ty)){rect(sx+4,sy+6,13,2,'#a0cad1');rect(sx+13,sy+24,12,2,'#7cbec6');return}if(road(tx,ty)){rect(sx+5,sy+8,7,3,'#c7b998');rect(sx+20,sy+23,9,2,'#9e947d');if(h>.5)rect(sx+22,sy+5,2,3,'#e1cbaa');return}for(let i=0;i<3;i++){const rx=(hash(tx,ty,i+3)*27)|0,ry=(hash(tx,ty,i+13)*26)|0;rect(sx+rx,sy+ry,3,2,i%2?'#a0c67d':'#68945f')}if(h>.74){rect(sx+21,sy+12,3,3,'#f4e5aa');rect(sx+15,sy+20,3,3,'#d6b2cf');rect(sx+18,sy+24,2,4,'#527e52')}}
+function treeArt(x,y){rect(x-3,y-15,9,21,'#78553a');rect(x-17,y-41,36,23,'#275a43');rect(x-21,y-31,42,18,'#316d4b');rect(x-14,y-50,29,24,'#3a8654');rect(x-8,y-54,20,11,'#55995e');rect(x-17,y-31,11,5,'#408c57');rect(x+8,y-38,10,6,'#4b9160');rect(x-5,y-44,8,3,'#7dab69')}
+function rock(x,y){rect(x-12,y-8,26,12,'#536f65');rect(x-10,y-12,19,8,'#879d88');rect(x-6,y-15,12,5,'#bec2a4');rect(x+6,y-5,4,3,'#728478')}
+function tent(x,y){rect(x-24,y-7,49,10,'#54463d');rect(x-23,y-17,48,12,'#8d6a4e');rect(x-16,y-31,32,21,'#e7c69c');rect(x-9,y-37,17,16,'#f4d7a5');rect(x-7,y-19,14,16,'#624d3a');rect(x-3,y-14,6,10,'#a68059');rect(x+17,y-12,5,6,'#be8566')}
+function shrine(x,y){rect(x-24,y-40,48,6,'#b6b69c');rect(x-27,y-33,11,36,'#9da494');rect(x+16,y-33,11,36,'#96a79b');rect(x-12,y-21,24,25,'#56716b');rect(x-7,y-15,14,15,'#b7b7a0');rect(x-25,y-48,50,9,'#d0c6a3')}
+function pond(x,y){rect(x-55,y-28,110,52,'#749481');rect(x-49,y-27,98,46,'#529ba7');rect(x-40,y-16,75,28,'#68acb4');rect(x+18,y-5,17,3,'#b6dccc');rect(x-10,y+8,15,4,'#87b081');rect(x-3,y+6,5,5,'#e6a2b6')}
+function villager(x,y){rect(x-6,y-5,5,6,'#544c43');rect(x+2,y-5,5,6,'#544c43');rect(x-8,y-25,16,21,'#c27a63');rect(x-6,y-35,13,13,'#e4b78a');rect(x-8,y-37,18,6,'#71533f');rect(x-4,y-31,2,2,'#513f37');rect(x+3,y-31,2,2,'#513f37')}
+function hero(x,y){const bob=Math.round(Math.sin(walkCycle*8)*((Math.abs(velocityX)+Math.abs(velocityY))>0?2:0));y+=bob;rect(x-9,y-4,19,4,'#2b4b3d77');rect(x-6,y-4,4,6,'#483f33');rect(x+3,y-4,4,6,'#483f33');rect(x-9,y-24,18,20,'#267f87');rect(x-5,y-31,13,13,'#edc99b');rect(x-8,y-35,17,9,'#23616e');rect(x-7,y-28,4,7,'#1a6576');rect(x+5,y-28,4,7,'#1d6070');rect(x+4,y-19,8,13,'#ac7b54');rect(x+6,y-16,4,5,'#ebc58f');rect(x-6,y-7,16,3,'#b4a179');if(facing==='left')rect(x-11,y-16,4,4,'#c7a46e');if(facing==='right')rect(x+11,y-16,4,4,'#c7a46e')}
+let velocityX=0,velocityY=0;
+function draw(){const heroX=width*.43,heroY=Math.max(98,Math.min(height*.37,document.getElementById('controls').getBoundingClientRect().top/scale-56));const left=worldX-heroX,top=worldY-heroY;ct.fillStyle='#80a970';ct.fillRect(0,0,width,height);const sx=Math.floor(left/32)-2,ex=Math.ceil((left+width)/32)+2,sy=Math.floor(top/32)-3,ey=Math.ceil((top+height)/32)+3;for(let y=sy;y<=ey;y++)for(let x=sx;x<=ex;x++)tile(x,y,x*32-left,y*32-top);const objs=[];for(let y=sy;y<=ey;y++)for(let x=sx;x<=ex;x++){if(tree(x,y))objs.push({type:'tree',x:x*32+16-left,y:y*32+25-top,z:y*32+25});else if(hash(x,y,3)>.9&&!road(x,y)&&!water(x,y))objs.push({type:'rock',x:x*32+17-left,y:y*32+18-top,z:y*32+18})}
+for(const q of landmarks){objs.push({type:q.type,x:q.x*32+16-left,y:q.y*32+22-top,z:q.y*32+22})}
+objs.push({type:'hero',x:heroX,y:heroY,z:worldY});objs.sort((a,b)=>a.z-b.z);for(const o of objs){if(o.type==='tree')treeArt(o.x,o.y);else if(o.type==='rock')rock(o.x,o.y);else if(o.type==='shrine')shrine(o.x,o.y);else if(o.type==='tent')tent(o.x,o.y);else if(o.type==='pond')pond(o.x,o.y);else if(o.type==='villager')villager(o.x,o.y);else if(o.type==='hero')hero(o.x,o.y)}const n=nearest(worldX,worldY);if(n){const x=n.x*32+16-left,y=n.y*32-17-top;rect(x-7,y-15,16,17,'#fcf0c4');rect(x-2,y-11,6,10,'#4a7167')}rect(0,0,width,height,'rgba(12,29,27,0.06)')}
+function resize(){const cw=window.innerWidth,ch=window.innerHeight;scale=Math.max(.5,cw/360);width=Math.ceil(cw/scale);height=Math.ceil(ch/scale);cv.width=width;cv.height=height;cv.style.width=cw+'px';cv.style.height=ch+'px';ct.imageSmoothingEnabled=false}
+function animate(timestamp){if(!last)last=timestamp;let dt=Math.min(.04,(timestamp-last)/1000);last=timestamp;clock+=dt;let dx=0,dy=0;const active=n=>pressed[n].size>0||keys.has(n);if(active('left'))dx--;if(active('right'))dx++;if(active('up'))dy--;if(active('down'))dy++;dx+=joyX;dy+=joyY;const len=Math.hypot(dx,dy);if(len){dx/=len;dy/=len;facing=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}const speed=sprint?225:111;velocityX=dx*speed;velocityY=dy*speed;const vx=velocityX*dt,vy=velocityY*dt;if(!blocked(worldX+vx,worldY))worldX+=vx;if(!blocked(worldX,worldY+vy))worldY+=vy;if(len)walkCycle+=dt*(sprint?2.1:1.25);dist+=Math.hypot(vx,vy);if(timestamp-frame>180){counter.textContent=Math.floor(dist/32)+' m walked';status.textContent=len?'Moving '+facing+' · '+(sprint?'running fast':'walking ×1.5'):'Stopped · '+(joystickMode?'touch and hold the joystick':'hold an arrow')+' to walk';frame=timestamp}draw();requestAnimationFrame(animate)}
+function syncPressed(button,direction,which,on){if(on)pressed[direction].add(which);else pressed[direction].delete(which);button.setAttribute('aria-pressed',pressed[direction].size?'true':'false')}
+for(const [direction,id]of Object.entries({up:'up',down:'down',left:'left',right:'right'})){const button=document.getElementById(id);const ids=new Set();button.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;e.preventDefault();ids.add(e.pointerId);syncPressed(button,direction,e.pointerId,true);try{button.setPointerCapture(e.pointerId)}catch{}});const end=e=>{if(!ids.has(e.pointerId))return;ids.delete(e.pointerId);syncPressed(button,direction,e.pointerId,false)};button.addEventListener('pointerup',end);button.addEventListener('pointercancel',end);button.addEventListener('lostpointercapture',end);button.addEventListener('contextmenu',e=>e.preventDefault());button.addEventListener('dragstart',e=>e.preventDefault())}
+sprintBtn.addEventListener('click',()=>{sprint=!sprint;sprintBtn.classList.toggle('active',sprint);sprintBtn.setAttribute('aria-pressed',sprint?'true':'false');sprintBtn.textContent=sprint?'🏃 Run ×3':'🚶 Walk';showMessage(sprint?'Sprint ON — about three times walking speed.':'Sprint OFF — walking is now 50% faster than before.',2000)});
+document.getElementById('interact').addEventListener('click',()=>{const n=nearest(worldX,worldY);showMessage(n?n.msg:'You pause and listen to the quiet forest. Nothing needs to happen just yet.',n?6000:2500)});
+function clear(){joyX=joyY=0;joyPointer=null;document.getElementById('knob').style.transform='translate3d(0,0,0)';keys.clear();for(const dir of Object.keys(pressed)){pressed[dir].clear();document.getElementById(dir).setAttribute('aria-pressed','false')}}window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()});window.addEventListener('keydown',e=>{const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};let k=map[e.key];if(k){e.preventDefault();keys.add(k)}});window.addEventListener('keyup',e=>{const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};let k=map[e.key];if(k){e.preventDefault();keys.delete(k)}});
+for(const elt of document.querySelectorAll('#controls, #controls *, #mode')){elt.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});elt.addEventListener('contextmenu',e=>e.preventDefault());elt.addEventListener('selectstart',e=>e.preventDefault())}
+// Brief, dismissible toast; never obscures the world permanently.
+function showMessage(text,ms=3100){message.textContent=text;bubble.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>bubble.classList.remove('show'),ms)}
+document.getElementById('closebubble').addEventListener('click',()=>{clearTimeout(toastTimer);bubble.classList.remove('show')});
+// The player can touch ANY point inside the joystick, then hold or drag.
+// Pointer capture prevents selection and loss of movement while the finger shifts.
+const js=document.getElementById('joystick'),knob=document.getElementById('knob');
+function applyStick(e){const r=js.getBoundingClientRect(),centerX=r.left+r.width/2,centerY=r.top+r.height/2;
+  const radius=r.width*.36;let dx=(e.clientX-centerX)/radius,dy=(e.clientY-centerY)/radius;
+  const length=Math.hypot(dx,dy);if(length>1){dx/=length;dy/=length}
+  if(Math.hypot(dx,dy)<.14){dx=0;dy=0}joyX=dx;joyY=dy;
+  knob.style.transform='translate3d('+Math.round(dx*62)+'px,'+Math.round(dy*62)+'px,0)';
+}
+function resetStick(){joyPointer=null;joyX=joyY=0;knob.style.transform='translate3d(0,0,0)'}
+js.addEventListener('pointerdown',e=>{if(joyPointer!==null)return;if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();joyPointer=e.pointerId;try{js.setPointerCapture(e.pointerId)}catch{}applyStick(e)});
+js.addEventListener('pointermove',e=>{if(joyPointer===e.pointerId){e.preventDefault();applyStick(e)}});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])js.addEventListener(ev,e=>{if(joyPointer===e.pointerId)resetStick()});
+js.addEventListener('contextmenu',e=>e.preventDefault());js.addEventListener('dragstart',e=>e.preventDefault());
+const mode=document.getElementById('mode'),pad=document.getElementById('dpad');
+mode.addEventListener('click',()=>{joystickMode=!joystickMode;resetStick();for(const dir of Object.keys(pressed)){pressed[dir].clear();document.getElementById(dir).setAttribute('aria-pressed','false')};js.classList.toggle('hidden',!joystickMode);pad.classList.toggle('visible',!joystickMode);mode.textContent=joystickMode?'🎮 Try D-pad':'🕹 Try joystick';mode.setAttribute('aria-pressed',joystickMode?'false':'true');showMessage(joystickMode?'Joystick selected. Press at the edge and hold, or drag.':'D-pad selected. Hold an arrow to walk.',2000)});
+window.addEventListener('resize',resize);resize();requestAnimationFrame(animate);setTimeout(()=>showMessage('Touch and hold a direction on the joystick, or drag the cream knob.',3200),600);
+})();
+</script>
+</body>
+</html>
